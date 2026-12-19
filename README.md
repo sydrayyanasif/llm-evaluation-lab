@@ -1,5 +1,7 @@
 # Hallucination audit
 
+[**Open live demo**](https://sydrayyanasif.github.io/llm-evaluation-lab/) · Compare three detectors on the saved test predictions and inspect the errors at any threshold.
+
 How much of a hallucination detector’s apparent skill comes from answer length?
 
 On **4,000 held-out answers**, the combined classifier reached **0.989 F1**. A control that sees only the number of unique answer tokens already reached **0.942**. The overlap baseline scored **0.391**. Each used threshold 0.5.
