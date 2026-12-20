@@ -1,6 +1,10 @@
 # Hallucination audit
 
-[**Open live demo**](https://sydrayyanasif.github.io/llm-evaluation-lab/) · Compare three detectors on the saved test predictions and inspect the errors at any threshold.
+[**Open live demo**](https://sydrayyanasif.github.io/llm-evaluation-lab/) · [Watch the walkthrough](https://sydrayyanasif.github.io/media/llm-evaluation-lab.mp4)
+
+Select a detector and move the threshold to see how precision, recall and F1 change. Review false positives and false negatives, then export the filtered predictions as CSV. The browser uses saved test predictions.
+
+![Detector scores, F1 curves and confusion matrix](docs/preview.png)
 
 How much of a hallucination detector’s apparent skill comes from answer length?
 

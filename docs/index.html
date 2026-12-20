@@ -3,356 +3,97 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Hallucination audit · Rayyan Ali</title>
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        color: #152a38;
-        background: #f3f5f7;
-        font:
-          16px/1.55 system-ui,
-          sans-serif;
-      }
-      main {
-        max-width: 1080px;
-        margin: auto;
-        padding: 26px 4vw 48px;
-      }
-      nav,
-      .row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 14px;
-      }
-      nav {
-        justify-content: space-between;
-        padding-bottom: 22px;
-        border-bottom: 1px solid #cdd6df;
-      }
-      a {
-        color: #095e6d;
-        font-weight: 650;
-        text-decoration: none;
-      }
-      a:hover {
-        text-decoration: underline;
-      }
-      small,
-      nav b {
-        font:
-          600 12px/1.5 ui-monospace,
-          monospace;
-        letter-spacing: 1.4px;
-        text-transform: uppercase;
-        color: #117365;
-      }
-      header {
-        margin: 34px 0 26px;
-      }
-      h1 {
-        font-size: clamp(32px, 4.3vw, 52px);
-        letter-spacing: -0.045em;
-        line-height: 1.07;
-        margin: 10px 0 14px;
-      }
-      p {
-        max-width: 78ch;
-        margin: 9px 0;
-        color: #496070;
-      }
-      section,
-      article {
-        background: white;
-        padding: clamp(14px, 2vw, 26px);
-        border: 1px solid #dde4e9;
-        border-radius: 16px;
-        margin: 14px 0;
-      }
-      h2 {
-        font-size: 20px;
-        letter-spacing: -0.02em;
-        margin: 6px 0 14px;
-      }
-      label {
-        flex: 1;
-        min-width: 165px;
-        display: grid;
-        gap: 7px;
-        font-size: 14px;
-        font-weight: 600;
-      }
-      input,
-      select,
-      button {
-        font: inherit;
-        accent-color: #087e71;
-        max-width: 100%;
-        min-width: 0;
-      }
-      input:not([type="range"]),
-      button,
-      select {
-        padding: 10px 13px;
-        border: 1px solid #cbd8de;
-        background: white;
-        color: inherit;
-        border-radius: 8px;
-      }
-      button {
-        cursor: pointer;
-      }
-      button:hover {
-        background: #e7f6f3;
-      }
-      input[type="range"] {
-        width: 100%;
-      }
-      .stats,
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
-        gap: 12px;
-        margin: 18px 0;
-      }
-      .stats div {
-        background: #e8f5f2;
-        color: #175950;
-        border-radius: 12px;
-        padding: 14px;
-      }
-      .stats strong {
-        display: block;
-        font-size: 26px;
-        letter-spacing: -0.04em;
-      }
-      canvas {
-        width: 100%;
-        border-radius: 8px;
-        image-rendering: pixelated;
-      }
-      svg {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-      footer,
-      details {
-        margin: 18px 0;
-        color: #496070;
-        font-size: 14px;
-      }
-      summary {
-        cursor: pointer;
-        font-weight: bold;
-      }
-      #error {
-        color: #982c36;
-      }
-      table {
-        width: 100%;
-        text-align: left;
-        border-collapse: collapse;
-      }
-      th,
-      td {
-        padding: 8px;
-        border-bottom: 1px solid #e8ecee;
-      }
-      output {
-        color: #087e71;
-      }
-      #panel {
-        overflow: auto;
-      }
-      img {
-        max-width: 100%;
-      }
-      figure {
-        margin: 0;
-      }
-      figcaption {
-        font-weight: 600;
-        font-size: 14px;
-      }
-      @media (max-width: 540px) {
-        .stats,
-        .grid {
-          grid-template-columns: 1fr 1fr;
-        }
-        .stats strong {
-          font-size: 21px;
-        }
-        table {
-          font-size: 12px;
-        }
-        th,
-        td {
-          padding: 4px;
-        }
-      }
-    </style>
+    <title>LLM Evaluation Lab · HaluEval</title>
+    <link rel="stylesheet" href="studio.css" />
   </head>
   <body>
     <main>
-      <nav>
-        <b>Rayyan Ali &nbsp; / &nbsp; ML Lab</b
-        ><a href="https://github.com/sydrayyanasif/llm-evaluation-lab"
-          >View on GitHub ↗</a
-        >
-      </nav>
       <header>
-        <small>Language models</small>
-        <h1>Hallucination audit</h1>
-        <p>
-          Test how changing the decision threshold affects 4,000 held-out
-          answers from HaluEval.
-        </p>
+        <b>✳ &nbsp; Evaluation Lab</b
+        ><small>HALUEVAL &nbsp; / &nbsp; QA &nbsp; / &nbsp; 4,000 ANSWERS</small
+        ><a href="https://github.com/sydrayyanasif/llm-evaluation-lab"
+          >View code ↗</a
+        >
       </header>
-      <section>
-        <div class="row">
-          <label
-            >Detector<select id="model">
-              <option value="logistic">Combined classifier</option>
-              <option value="overlap">Evidence overlap</option>
-              <option value="length_only">Length only</option>
-            </select></label
-          ><label
-            >Flag threshold <output id="cut"></output
-            ><input type="range" id="t" min="0" max="1" step=".01" value=".5"
-          /></label>
-        </div>
-        <div id="error" role="alert"></div>
-        <div id="stats" class="stats"></div>
-        <div id="panel"></div>
-      </section>
-      <h2>How to read this experiment</h2>
+      <h1>Hallucination <span>audit</span></h1>
       <p>
-        The length-only control counts unique tokens without reading the
-        evidence. Its surprisingly high F1 shows how strongly answer length
-        predicts the label in this sample. These are saved test predictions.
+        Compare three detectors on the same answers. Select a detector to
+        inspect its mistakes.
       </p>
-      <details>
-        <summary>Reference results</summary>
-        <img
-          loading="lazy"
-          src="comparison.png"
-          alt="Offline experiment results"
-        />
-      </details>
+      <nav id="cards"></nav>
+      <div class="row controls">
+        <label for="t">Flag threshold &nbsp; <output id="cut"></output></label
+        ><input
+          id="t"
+          type="range"
+          min="0"
+          max="1"
+          step=".01"
+          value=".50"
+        /><button id="reset">Reset</button
+        ><label
+          >Answer length &nbsp;
+          <select id="length">
+            <option value="0">All lengths</option>
+            <option value="1">1–3 tokens</option>
+            <option value="2">4–9 tokens</option>
+            <option value="3">10+ tokens</option>
+          </select></label
+        >
+      </div>
+      <div class="split">
+        <section>
+          <div class="row between">
+            <h2>Threshold sensitivity</h2>
+            <small>F1 BY DETECTOR</small>
+          </div>
+          <div id="plot"></div>
+          <div id="legend" class="row"></div>
+        </section>
+        <section>
+          <h2>Confusion matrix</h2>
+          <div id="matrix"></div>
+          <p id="note"></p>
+        </section>
+      </div>
+      <section>
+        <div class="row between">
+          <h2>Review predictions</h2>
+          <select id="type" aria-label="Filter prediction type">
+            <option value="errors">All errors</option>
+            <option value="fp">False alarms</option>
+            <option value="fn">Missed hallucinations</option>
+            <option value="all">All predictions</option></select
+          ><button id="export">Export CSV ↓</button>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Actual</th>
+                <th>Decision</th>
+                <th>Score</th>
+                <th>Unique tokens</th>
+              </tr>
+            </thead>
+            <tbody id="log"></tbody>
+          </table>
+        </div>
+        <div class="row between">
+          <button id="prev">← Previous</button><small id="page"></small
+          ><button id="next">Next →</button>
+        </div>
+      </section>
       <footer>
-        Runs in your browser ·
-        <a href="https://github.com/sydrayyanasif/llm-evaluation-lab#readme"
-          >Methods and limitations ↗</a
+        Length counts unique tokens. The length-only control never reads the
+        evidence. Test curves are exploratory.<a href="comparison.png"
+          >Reference plot ↗</a
         >
       </footer>
     </main>
+    <div id="error" role="alert"></div>
     <script src="data.js"></script>
-    <script>
-      const $ = (id) => document.getElementById(id),
-        fmt = (n) => n.toFixed(3),
-        sum = (a) => a.reduce((x, y) => x + y, 0);
-      function stats(obj) {
-        $("stats").innerHTML = Object.entries(obj)
-          .map(([k, v]) => "<div>" + k + "<strong>" + v + "</strong></div>")
-          .join("");
-      }
-      function chart(lines, top) {
-        const colors = ["#087e71", "#e38a35", "#5264ab"];
-        let svg =
-          '<svg viewBox="0 0 770 258" role="img" aria-label="Line plot">';
-        for (let i = 0; i <= 4; i++) {
-          let y = 218 - i * 50;
-          svg +=
-            '<path stroke="#e0e6eb" d="M62 ' +
-            y +
-            'H750"/><text x="4" y="' +
-            (y + 5) +
-            '" fill="#526579">' +
-            ((i * top) / 4).toFixed(2) +
-            "</text>";
-        }
-        Object.entries(lines).forEach(([key, a], i) => {
-          let pts = a
-            .map(
-              (v, j) =>
-                62 +
-                (688 * j) / Math.max(1, a.length - 1) +
-                "," +
-                (218 - (v * 200) / top),
-            )
-            .join(" ");
-          svg +=
-            '<polyline points="' +
-            pts +
-            '" stroke="' +
-            colors[i] +
-            '" fill="none" stroke-width="3"/><text x="' +
-            (62 + i * 222) +
-            '" y="247" fill="' +
-            colors[i] +
-            '">● ' +
-            key +
-            "</text>";
-        });
-        return svg + "</svg>";
-      }
-      window.addEventListener(
-        "error",
-        (e) => ($("error").textContent = e.message),
-      );
-      window.addEventListener(
-        "unhandledrejection",
-        (e) => ($("error").textContent = String(e.reason)),
-      );
-      function draw() {
-        const k = $("model").value,
-          t = +$("t").value;
-        $("cut").value = t.toFixed(2);
-        let tp = 0,
-          fp = 0,
-          fn = 0,
-          tn = 0,
-          errors = [];
-        rows.forEach((r, i) => {
-          const flag = r[k] >= t;
-          if (flag) r.label ? tp++ : fp++;
-          else r.label ? fn++ : tn++;
-          if (flag !== !!r.label)
-            errors.push([
-              i + 1,
-              r.label ? r.label + " · missed" : "0 · false alarm",
-              fmt(r[k]),
-              r.unique_words,
-            ]);
-        });
-        stats({
-          Precision: fmt(tp / (tp + fp || 1)),
-          Recall: fmt(tp / (tp + fn || 1)),
-          F1: fmt((2 * tp) / (2 * tp + fp + fn || 1)),
-          Errors: fp + fn,
-        });
-        $("panel").innerHTML =
-          "<h2>Classification counts</h2><table><tr><th>Actual label</th><th>Flagged</th><th>Passed</th></tr><tr><td>Hallucinated</td><td>" +
-          tp +
-          "</td><td>" +
-          fn +
-          "</td></tr><tr><td>Supported</td><td>" +
-          fp +
-          "</td><td>" +
-          tn +
-          "</td></tr></table><h2>First 10 errors</h2><table><tr><th>Row</th><th>Label</th><th>Score</th><th>Unique tokens</th></tr>" +
-          errors
-            .slice(0, 10)
-            .map((r) => "<tr><td>" + r.join("</td><td>") + "</td></tr>")
-            .join("") +
-          "</table>";
-      }
-      document.oninput = draw;
-      draw();
-    </script>
+    <script src="studio.js"></script>
   </body>
 </html>
