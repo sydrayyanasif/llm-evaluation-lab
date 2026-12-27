@@ -1,0 +1,7 @@
+group,detector,weight,AUC,F1
+Original,overlap,4000,0.900561,0.391435
+Original,logistic,4000,0.997550,0.988645
+Original,length_only,4000,0.969898,0.941825
+Matched,overlap,464,0.914495,0.675567
+Matched,logistic,464,0.968130,0.899012
+Matched,length_only,464,0.500000,0.486726

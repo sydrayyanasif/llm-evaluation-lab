@@ -1,6 +1,6 @@
 # Hallucination audit
 
-[**Open live demo**](https://sydrayyanasif.github.io/llm-evaluation-lab/) · [Watch the walkthrough](https://sydrayyanasif.github.io/media/llm-evaluation-lab.mp4)
+[**Open live demo**](https://sydrayyanasif.github.io/llm-evaluation-lab/) · [**Benchmark results**](https://sydrayyanasif.github.io/llm-evaluation-lab/benchmark.html) · [Watch the walkthrough](https://sydrayyanasif.github.io/media/llm-evaluation-lab.mp4)
 
 Select a detector and move the threshold to see how precision, recall and F1 change. Review false positives and false negatives, then export the filtered predictions as CSV. The browser uses saved test predictions.
 
@@ -53,3 +53,37 @@ docker run --rm -p 127.0.0.1:8501:8501 llm-evaluation-lab
 ```
 
 Open [the local dashboard](http://localhost:8501). The included workflow runs unit tests on pushes and pull requests.
+
+## Reproduce the benchmark
+
+### Can answer length explain the score?
+
+Matching the two classes by unique word count reduced the length-only detector’s AUC from 0.970 to 0.500.
+
+```mermaid
+flowchart TD
+A["Question groups"] --> B["Train and test split"] --> C["Evidence features"]
+C --> D["Detector scores"] --> E["Length matching"] --> F["Weighted metrics"]
+```
+
+Start with 4,000 held-out HaluEval answers. For each unique word count, give each class the weight of the smaller class at that count. Counts present in only one class get zero weight. The matched weights sum to 464. F1 uses a fixed 0.5 threshold.
+
+The length-only ranking falls to chance by construction. The combined detector retains an AUC of 0.968, suggesting its overlap features contribute information. Matching changes the population. The result cannot establish factual accuracy on other datasets.
+
+Install the project requirements first, then run the following from the repository root.
+
+```bash
+python benchmark.py
+```
+
+The saved predictions in scores.csv are sufficient. Use experiment.py to regenerate them. The run writes [benchmark.csv](docs/benchmark.csv). The web report shows the published reference run.
+
+[Data source · HaluEval QA](https://github.com/RUCAIBox/HaluEval) · [Interactive report](https://sydrayyanasif.github.io/llm-evaluation-lab/benchmark.html) · [Browser checks](https://github.com/sydrayyanasif/llm-evaluation-lab/actions/workflows/browser.yml)
+
+The browser workflow uses Playwright to exercise the demo, review mobile widths, change report metrics and download the results. To run locally, install Node.js 22 and run `npm install --no-save --package-lock=false playwright@1.56.1`, `npx playwright install chromium` and `node browser.cjs`.
+
+## Licensing and attribution
+
+Copyright © 2026 Syed Rayyan Ali. No open-source license has been granted for the original code. Third-party materials retain their respective terms.
+
+The answer pairs belong to the [HaluEval corpus](https://github.com/RUCAIBox/HaluEval). This repository includes prediction scores, labels and length features. Reproduction from raw answers requires the upstream corpus.

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LLM Evaluation Lab · Benchmark</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 960px;
+        padding: 30px 5% 80px;
+        background: #161424;
+        color: #fafafa;
+        font: 17px/1.6 system-ui;
+      }
+      nav,
+      section,
+      header {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+      }
+      nav {
+        padding-bottom: 20px;
+        border-bottom: 1px solid #ffffff40;
+      }
+      a,
+      small {
+        color: #c4adff;
+      }
+      a {
+        text-underline-offset: 4px;
+      }
+      small {
+        display: block;
+        margin-top: 44px;
+        text-transform: uppercase;
+        font: 600 13px monospace;
+        letter-spacing: 2px;
+      }
+      h1 {
+        font-size: clamp(33px, 5vw, 62px);
+        line-height: 1.07;
+        letter-spacing: -0.04em;
+        margin: 15px 0;
+      }
+      p {
+        max-width: 68ch;
+        color: #e2e6ea;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 0;
+      }
+      article {
+        padding: clamp(14px, 3vw, 30px);
+        border: 1px solid #ffffff30;
+        background: #ffffff08;
+        border-radius: 18px;
+        margin: 35px 0;
+      }
+      select {
+        font: inherit;
+        max-width: 100%;
+        padding: 7px 10px;
+        border-radius: 7px;
+      }
+      #chart {
+        margin: 22px 0 30px;
+        font: 15px/1.6 monospace;
+      }
+      b {
+        float: right;
+        color: #c4adff;
+      }
+      .track {
+        background: #ffffff16;
+        margin: 4px 0 14px;
+        border-radius: 6px;
+      }
+      i {
+        height: 10px;
+        display: block;
+        background: #c4adff;
+        border-radius: 6px;
+      }
+      ol {
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        list-style: none;
+        counter-reset: stage;
+      }
+      li {
+        padding: 14px;
+        background: #ffffff0e;
+        font-size: 15px;
+      }
+      li:before {
+        counter-increment: stage;
+        content: counter(stage, decimal-leading-zero) " → ";
+        color: #c4adff;
+        display: block;
+      }
+      @media (max-width: 560px) {
+        ol {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        body {
+          font-size: 16px;
+        }
+        #chart {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav><strong>LLM Evaluation Lab</strong><a href="./">← Open demo</a></nav>
+    <small>Benchmark study</small>
+    <h1>Can answer length explain the score?</h1>
+    <p>
+      Matching the two classes by unique word count reduced the length-only
+      detector’s AUC from 0.970 to 0.500.
+    </p>
+    <article>
+      <header>
+        <h2>Compare results</h2>
+        <select id="metric" aria-label="Metric">
+          <option value="0">ROC AUC</option>
+          <option value="1">F1 at 0.5</option>
+        </select>
+      </header>
+      <div id="chart" aria-live="polite"></div>
+      <section>
+        <a href="benchmark.csv" download>Download CSV ↓</a
+        ><a
+          href="https://github.com/sydrayyanasif/llm-evaluation-lab/blob/main/benchmark.py"
+          >View Python code ↗</a
+        >
+      </section>
+    </article>
+    <h2>How the experiment works</h2>
+    <ol>
+      <li>Question groups</li>
+      <li>Train and test split</li>
+      <li>Evidence features</li>
+      <li>Detector scores</li>
+      <li>Length matching</li>
+      <li>Weighted metrics</li>
+    </ol>
+    <p>
+      Start with 4,000 held-out HaluEval answers. For each unique word count,
+      give each class the weight of the smaller class at that count. Counts
+      present in only one class get zero weight. The matched weights sum to 464.
+      F1 uses a fixed 0.5 threshold.
+    </p>
+    <h2>Interpreting the result</h2>
+    <p>
+      The length-only ranking falls to chance by construction. The combined
+      detector retains an AUC of 0.968, suggesting its overlap features
+      contribute information. Matching changes the population. The result cannot
+      establish factual accuracy on other datasets.
+    </p>
+    <section>
+      <a href="https://github.com/RUCAIBox/HaluEval">HaluEval QA ↗</a
+      ><a
+        href="https://github.com/sydrayyanasif/llm-evaluation-lab#reproduce-the-benchmark"
+        >Reproduce this study</a
+      >
+    </section>
+    <script>
+      const [labels, results] = [
+          [
+            "Original \u00b7 overlap",
+            "Original \u00b7 logistic",
+            "Original \u00b7 length only",
+            "Matched \u00b7 overlap",
+            "Matched \u00b7 logistic",
+            "Matched \u00b7 length only",
+          ],
+          [
+            [0.900561, 0.391435],
+            [0.99755, 0.988645],
+            [0.969898, 0.941825],
+            [0.914495, 0.675567],
+            [0.96813, 0.899012],
+            [0.5, 0.486726],
+          ],
+        ],
+        select = document.querySelector("#metric"),
+        chart = document.querySelector("#chart");
+      function draw() {
+        const values = results.map((r) => r[+select.value]),
+          max = Math.max(1, ...values);
+        chart.replaceChildren();
+        labels.forEach((label, i) => {
+          const line = document.createElement("div"),
+            b = document.createElement("b"),
+            track = document.createElement("div"),
+            bar = document.createElement("i");
+          b.textContent = values[i].toFixed(3);
+          line.append(b, label);
+          track.className = "track";
+          bar.style.width = (values[i] / max) * 100 + "%";
+          track.append(bar);
+          chart.append(line, track);
+        });
+      }
+      select.onchange = draw;
+      draw();
+    </script>
+  </body>
+</html>
