@@ -197,6 +197,8 @@ function draw() {
   review = subset
     .map((r) => ({
       row: r.index,
+      question_id: r.question_id,
+      context_id: r.context_id,
       label: r.label ? "Hallucinated" : "Supported",
       decision: r[key] >= t ? "Flagged" : "Passed",
       score: r[key],

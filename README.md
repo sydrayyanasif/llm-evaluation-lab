@@ -39,11 +39,15 @@ python -m unittest -v
 python experiment.py
 ```
 
-The experiment replaces scores.csv and comparison.png. The dashboard reads scores.csv when it starts.
+Cache and local files must match the SHA-256 recorded in experiment.py for [the pinned revision](https://github.com/RUCAIBox/HaluEval/tree/207f479c555a68b8d2431631a95083b84b2accbe). The experiment writes scores.csv, comparison.png, docs/data.js and docs/grouped.csv. The web export includes question and context IDs derived from normalized text.
 
 ## Interpretation
 
-Correct answers averaged 2.23 unique tokens and hallucinations 10.65 on this split. The benchmark rewards a visible shortcut. The scores describe these labelled pairs only. They do not establish factuality on new models. A stronger next test would match answer lengths and split by document source.
+Correct answers averaged 2.23 unique tokens and hallucinations 10.65 on this split. The benchmark rewards a visible shortcut. These scores do not establish factuality on new models.
+
+### Exact evidence holdout
+
+The [second split](docs/grouped.csv) groups rows sharing a normalized question or evidence string, including transitive links. The test set has 4,002 answers across 1,988 groups. The combined detector scored 0.990 F1 at threshold 0.5 with a 95% percentile interval of 0.986–0.993 over 1,000 bootstrap resamples of held-out groups (seed 17). The interval describes variation within this test population with a fixed model. Different passages from one underlying article and paraphrases may still cross the split. The interactive detector panel retains the original question split.
 
 ## Run with Docker
 
@@ -87,3 +91,5 @@ The browser workflow uses Playwright to exercise the demo, review mobile widths,
 Copyright © 2026 Syed Rayyan Ali. No open-source license has been granted for the original code. Third-party materials retain their respective terms.
 
 The answer pairs belong to the [HaluEval corpus](https://github.com/RUCAIBox/HaluEval). This repository includes prediction scores, labels and length features. Reproduction from raw answers requires the upstream corpus.
+
+After a benchmark rerun, use `python test_report.py` to refresh the chart and review the written conclusions. The unit suite checks the displayed values against the CSV.

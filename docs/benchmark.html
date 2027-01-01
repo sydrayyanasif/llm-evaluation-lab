@@ -168,6 +168,14 @@
       contribute information. Matching changes the population. The result cannot
       establish factual accuracy on other datasets.
     </p>
+    <h2>What if the same evidence appears twice?</h2>
+    <p>
+      In a separate split, questions sharing an identical normalized passage
+      stay together. The combined detector reached 0.990 F1 on 4,002 answers
+      from 1,988 groups. Resampling the groups 1,000 times gave a 95% interval
+      of 0.986–0.993. Related passages with different wording can still overlap.
+    </p>
+    <p><a href="grouped.csv" download>Download evidence holdout scores ↓</a></p>
     <section>
       <a href="https://github.com/RUCAIBox/HaluEval">HaluEval QA ↗</a
       ><a

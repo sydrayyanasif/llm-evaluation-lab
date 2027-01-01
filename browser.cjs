@@ -50,6 +50,11 @@ const server = http.createServer((req, res) => {
     const download = async (id) => {
       const [d] = await Promise.all([p.waitForEvent("download"), p.click(id)]);
       assert(fs.statSync(await d.path()).size > 50);
+      if (id === "#export") {
+        const content = fs.readFileSync(await d.path(), "utf8").split("\n");
+        assert(content[0].includes("question_id,context_id"));
+        assert.match(content[1], /^\d+,[0-9a-f]{20},[0-9a-f]{20},/);
+      }
     };
     async function widths() {
       for (let width of [390, 320, 800, 1240]) {
@@ -78,7 +83,8 @@ const server = http.createServer((req, res) => {
     await p.selectOption("#metric", "1");
     assert.notEqual(initial, await p.innerText("#chart"));
     await widths();
-    await download("a[download]");
+    await download('a[href="benchmark.csv"]');
+    await download('a[href="grouped.csv"]');
     assert.deepEqual(errors, []);
     console.log("PASS llm-evaluation-lab", url);
   } finally {
